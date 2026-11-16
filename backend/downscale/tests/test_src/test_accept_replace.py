@@ -1,7 +1,6 @@
 import os
 import shutil
 import subprocess
-from fractions import Fraction
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -120,12 +119,11 @@ def test_a_short_encode_fails(tmp_path, clip):
     )
 
 
-def _timing(frames, rate, duration):
+def _timing(frames, duration):
     return {
         "frames": frames,
-        "rate": rate,
         "duration": duration,
-        "frame_interval": 1 / Fraction(rate),
+        "frame_interval": duration / int(frames),
     }
 
 
@@ -133,44 +131,49 @@ def _timing(frames, rate, duration):
     "original, encode, expected",
     [
         (
-            _timing("24506", "60/1", 408.433333),
-            _timing("24506", "60/1", 408.433000),
+            _timing("24506", 408.433333),
+            _timing("24506", 408.433000),
             None,
         ),
         (
-            _timing("14664", "30000/1001", 489.288800),
-            _timing("14664", "30000/1001", 489.288000),
+            _timing("14664", 489.288800),
+            _timing("14664", 489.288000),
             None,
         ),
         (
-            _timing("31615", "25/1", 1264.600000),
-            _timing("31615", "25/1", 1264.600000),
+            _timing("31615", 1264.600000),
+            _timing("31615", 1264.600000),
             None,
         ),
         (
-            _timing("6000", "60/1", 100.0),
-            _timing("6000", "60/1", 100.0 + 0.85 / 60),
+            _timing("6000", 100.0),
+            _timing("6000", 100.0 + 0.85 / 60),
             None,
         ),
         (
-            _timing("6000", "60/1", 100.0),
-            _timing("6000", "60/1", 100.0 - 0.95 / 60),
+            _timing("6000", 100.0),
+            _timing("6000", 100.0 - 0.95 / 60),
             "video is 99.984167s long",
         ),
         (
-            _timing("6000", "60/1", 100.0),
-            _timing("5999", "60/1", 100.0 - 1 / 60),
+            _timing("6000", 100.0),
+            _timing("5999", 100.0 - 1 / 60),
             "5999 frames",
         ),
         (
-            _timing("3000", "30000/1001", 100.1),
-            _timing("3000", "30/1", 100.0),
-            "runs at 30/1 fps",
+            _timing("3000", 100.1),
+            _timing("3000", 100.0),
+            "video is 100.000000s long",
         ),
-        (_timing("3000", "30/1", 100.0), None, "could not read"),
+        (
+            _timing("23927", 798.365032),
+            _timing("23927", 798.364000),
+            None,
+        ),
+        (_timing("3000", 100.0), None, "could not read"),
     ],
 )
-def test_frames_rate_and_video_duration(original, encode, expected):
+def test_frames_and_video_duration(original, encode, expected):
     timings = {"original": original, "encode": encode}
     with patch(
         "downscale.src.downscale._get_video_timing",

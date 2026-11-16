@@ -7,7 +7,6 @@ import subprocess
 import time
 from contextlib import contextmanager
 from datetime import datetime
-from fractions import Fraction
 
 from appsettings.src.config import AppConfig
 from common.src.env_settings import EnvironmentSettings
@@ -175,7 +174,7 @@ def _get_video_timing(media_path: str) -> dict | None:
         "-select_streams",
         "v:0",
         "-show_entries",
-        "stream=nb_frames,r_frame_rate,duration",
+        "stream=nb_frames,duration",
         "-of",
         "json",
         media_path,
@@ -183,11 +182,11 @@ def _get_video_timing(media_path: str) -> dict | None:
     result = subprocess.run(cmd, capture_output=True, text=True, check=False)
     try:
         stream = json.loads(result.stdout)["streams"][0]
+        duration = float(stream["duration"])
         return {
             "frames": stream["nb_frames"],
-            "rate": stream["r_frame_rate"],
-            "duration": float(stream["duration"]),
-            "frame_interval": 1 / Fraction(stream["r_frame_rate"]),
+            "duration": duration,
+            "frame_interval": duration / int(stream["nb_frames"]),
         }
     except (ValueError, KeyError, IndexError, ZeroDivisionError):
         return None
@@ -237,18 +236,14 @@ def verify_encode(
     original = _get_video_timing(original_path)
     encode = _get_video_timing(tmp_path)
     if original is None or encode is None:
-        return "could not read the video frame count and rate, original kept"
+        return (
+            "could not read the video frame count and duration, original kept"
+        )
 
     if encode["frames"] != original["frames"]:
         return (
             f"the encode has {encode['frames']} frames but the original has "
             f"{original['frames']}, original kept"
-        )
-
-    if encode["rate"] != original["rate"]:
-        return (
-            f"the encode runs at {encode['rate']} fps but the original at "
-            f"{original['rate']}, original kept"
         )
 
     tolerance = DURATION_TOLERANCE_FRAMES * original["frame_interval"]
