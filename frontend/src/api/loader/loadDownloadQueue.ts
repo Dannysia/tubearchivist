@@ -8,6 +8,7 @@ const loadDownloadQueue = async (
   errorFilterFromUrl: string | null,
   showIgnored: boolean,
   search: string,
+  errorText: string,
 ) => {
   const searchParams = new URLSearchParams();
 
@@ -16,6 +17,7 @@ const loadDownloadQueue = async (
   if (vid_type) searchParams.append('vid_type', vid_type);
   if (search) searchParams.append('q', encodeURIComponent(search));
   if (errorFilterFromUrl !== null) searchParams.append('error', errorFilterFromUrl);
+  if (errorText) searchParams.append('error_text', errorText);
   searchParams.append('filter', showIgnored ? 'ignore' : 'pending');
 
   const endpoint = `/api/download/${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;

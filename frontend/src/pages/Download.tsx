@@ -67,6 +67,7 @@ const Download = () => {
   const [addAsForce, setAddAsForce] = useState(false);
   const [showQueueActions, setShowQueueActions] = useState(false);
   const [searchInput, setSearchInput] = useState('');
+  const [errorTextInput, setErrorTextInput] = useState('');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [downloadPending, setDownloadPending] = useState(false);
   const [rescanPending, setRescanPending] = useState(false);
@@ -126,6 +127,7 @@ const Download = () => {
         errorFilterFromUrl,
         showIgnored,
         searchInput,
+        errorTextInput,
       );
       const { data: channelResponseData } = videosResponse ?? {};
       const videoCount = channelResponseData?.paginate?.total_hits;
@@ -145,6 +147,7 @@ const Download = () => {
     currentPage,
     showIgnored,
     searchInput,
+    errorTextInput,
     refreshNonce,
   ]);
 
@@ -163,6 +166,7 @@ const Download = () => {
       vidTypeFilterFromUrl,
       errorFilterFromUrl,
       status,
+      errorTextInput,
     );
     refreshDownloadQueue();
   };
@@ -488,6 +492,15 @@ const Download = () => {
               onChange={e => setSearchInput(e.target.value)}
             />
             {searchInput && <Button onClick={() => setSearchInput('')}>Clear</Button>}
+            <input
+              type="text"
+              placeholder="Filter by error message..."
+              value={errorTextInput}
+              onChange={e => setErrorTextInput(e.target.value)}
+            />
+            {errorTextInput && (
+              <Button onClick={() => setErrorTextInput('')}>Clear error filter</Button>
+            )}
 
             <h3>Bulk actions</h3>
             <p>
@@ -508,6 +521,12 @@ const Download = () => {
                 <span>
                   {' '}
                   and by error state: <i>'{errorFilterFromUrl}'</i>
+                </span>
+              )}
+              {errorTextInput && (
+                <span>
+                  {' '}
+                  and by error message: <i>'{errorTextInput}'</i>
                 </span>
               )}
             </p>
@@ -536,6 +555,8 @@ const Download = () => {
                         showIgnoredFilter,
                         channelFilterFromUrl,
                         vidTypeFilterFromUrl,
+                        errorFilterFromUrl,
+                        errorTextInput,
                       );
                       refreshDownloadQueue();
                       setShowDeleteConfirm(false);

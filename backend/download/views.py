@@ -94,6 +94,10 @@ class DownloadApiListView(ApiBaseView):
                 {"bool": {operator: [{"exists": {"field": "message"}}]}}
             )
 
+        error_text = validated_data.get("error_text")
+        if error_text:
+            must_list.append({"match_phrase": {"message": error_text}})
+
         self.data["query"] = {"bool": {"must": must_list}}
 
         self.get_document_list(request)
@@ -174,6 +178,7 @@ class DownloadApiListView(ApiBaseView):
             vid_type=validated_query.get("vid_type"),
             new_status=validated_data["status"],
             error=validated_query.get("error"),
+            error_text=validated_query.get("error_text"),
         )
 
         if new_status == "priority":
@@ -201,15 +206,24 @@ class DownloadApiListView(ApiBaseView):
         query_filter = validated_query["filter"]
         channel = validated_query.get("channel")
         vid_type = validated_query.get("vid_type")
+        error = validated_query.get("error")
+        error_text = validated_query.get("error_text")
         message = f"delete queue by status: {query_filter}"
         if channel:
             message += f" - filter by channel: {channel}"
         if vid_type:
             message += f" - filter by vid_type: {vid_type}"
+        if error is not None:
+            message += f" - filter by error: {error}"
+        if error_text:
+            message += f" - filter by error_text: {error_text}"
 
         print(message)
         PendingInteract(status=query_filter).delete_bulk(
-            channel_id=channel, vid_type=vid_type
+            channel_id=channel,
+            vid_type=vid_type,
+            error=error,
+            error_text=error_text,
         )
 
         return Response(status=204)

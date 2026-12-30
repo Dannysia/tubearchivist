@@ -18,7 +18,13 @@ class PendingInteract(BaseQueueInteract):
         except IndexWriteError as err:
             print(f"{self.doc_id}: queue entry not cleared: {err}")
 
-    def delete_bulk(self, channel_id: str | None, vid_type: str | None):
+    def delete_bulk(
+        self,
+        channel_id: str | None,
+        vid_type: str | None,
+        error: bool | None = None,
+        error_text: str | None = None,
+    ):
         """delete all matching item by status"""
         must_list = [{"term": {"status": {"value": self.status}}}]
         if channel_id:
@@ -26,6 +32,16 @@ class PendingInteract(BaseQueueInteract):
 
         if vid_type:
             must_list.append({"term": {"vid_type": {"value": vid_type}}})
+
+        if error is not None:
+            exists = {"exists": {"field": "message"}}
+            if error:
+                must_list.append(exists)  # type: ignore
+            else:
+                must_list.append({"bool": {"must_not": [exists]}})
+
+        if error_text:
+            must_list.append({"match_phrase": {"message": error_text}})
 
         self._delete_by_query(must_list)
 
@@ -35,6 +51,7 @@ class PendingInteract(BaseQueueInteract):
         vid_type: str | None,
         new_status: str,
         error: bool | None = None,
+        error_text: str | None = None,
     ):
         """update status in bulk"""
         must_list = [{"term": {"status": {"value": self.status}}}]
@@ -52,6 +69,9 @@ class PendingInteract(BaseQueueInteract):
                 must_list.append(exists)  # type: ignore
             else:
                 must_not_list.append(exists)
+
+        if error_text:
+            must_list.append({"match_phrase": {"message": error_text}})
 
         if new_status == "priority":
             source = """

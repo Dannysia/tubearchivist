@@ -9,12 +9,14 @@ const updateDownloadQueueByFilter = async (
   vid_type: string | null,
   error: string | null,
   status: DownloadQueueStatus,
+  errorText?: string,
 ) => {
   const searchParams = new URLSearchParams();
   if (filter) searchParams.append('filter', filter);
   if (channel) searchParams.append('channel', channel);
   if (vid_type) searchParams.append('vid_type', vid_type);
   if (error) searchParams.append('error', error);
+  if (errorText) searchParams.append('error_text', errorText);
 
   return APIClient(`/api/download/?${searchParams.toString()}`, {
     method: 'PATCH',
