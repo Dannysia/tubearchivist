@@ -59,6 +59,7 @@ const Download = () => {
   const ignoredOnlyParam = searchParams.get('ignored');
   const vidTypeFilterFromUrl = searchParams.get('vid-type');
   const errorFilterFromUrl = searchParams.get('error');
+  const publishedAgeFilterFromUrl = searchParams.get('published-age');
 
   const [refreshNonce, setRefreshNonce] = useState(0);
   const [showHiddenForm, setShowHiddenForm] = useState(false);
@@ -128,6 +129,7 @@ const Download = () => {
         showIgnored,
         searchInput,
         errorTextInput,
+        publishedAgeFilterFromUrl,
       );
       const { data: channelResponseData } = videosResponse ?? {};
       const videoCount = channelResponseData?.paginate?.total_hits;
@@ -144,6 +146,7 @@ const Download = () => {
     channelFilterFromUrl,
     vidTypeFilterFromUrl,
     errorFilterFromUrl,
+    publishedAgeFilterFromUrl,
     currentPage,
     showIgnored,
     searchInput,
@@ -167,6 +170,7 @@ const Download = () => {
       errorFilterFromUrl,
       status,
       errorTextInput,
+      publishedAgeFilterFromUrl,
     );
     refreshDownloadQueue();
   };
@@ -485,6 +489,27 @@ const Download = () => {
               <option value="true">has error</option>
               <option value="false">has no error</option>
             </select>
+            <select
+              name="published_age_filter"
+              id="published_age_filter"
+              value={publishedAgeFilterFromUrl || 'all'}
+              onChange={async event => {
+                const value = event.currentTarget.value;
+                const params = searchParams;
+                if (value !== 'all') {
+                  params.set('published-age', value);
+                } else {
+                  params.delete('published-age');
+                }
+                setSearchParams(params);
+              }}
+            >
+              <option value="all">any publish date</option>
+              <option value="7">published over 7 days ago</option>
+              <option value="14">published over 14 days ago</option>
+              <option value="30">published over 30 days ago</option>
+              <option value="90">published over 90 days ago</option>
+            </select>
             <input
               type="text"
               placeholder="Search..."
@@ -529,6 +554,12 @@ const Download = () => {
                   and by error message: <i>'{errorTextInput}'</i>
                 </span>
               )}
+              {publishedAgeFilterFromUrl && (
+                <span>
+                  {' '}
+                  and published over <i>{publishedAgeFilterFromUrl} days</i> ago
+                </span>
+              )}
             </p>
             <div>
               {showIgnored ? (
@@ -557,6 +588,7 @@ const Download = () => {
                         vidTypeFilterFromUrl,
                         errorFilterFromUrl,
                         errorTextInput,
+                        publishedAgeFilterFromUrl,
                       );
                       refreshDownloadQueue();
                       setShowDeleteConfirm(false);

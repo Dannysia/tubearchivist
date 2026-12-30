@@ -54,6 +54,11 @@ class DownloadListQuerySerializer(
     error_text = serializers.CharField(
         required=False, help_text="Phrase contained in the error message"
     )
+    max_age_days = serializers.IntegerField(
+        required=False,
+        min_value=1,
+        help_text="Published more than this many days ago",
+    )
 
 
 class DownloadListQueueDeleteQuerySerializer(serializers.Serializer):
@@ -67,6 +72,11 @@ class DownloadListQueueDeleteQuerySerializer(serializers.Serializer):
     error = serializers.BooleanField(required=False, allow_null=True)
     error_text = serializers.CharField(
         required=False, help_text="Phrase contained in the error message"
+    )
+    max_age_days = serializers.IntegerField(
+        required=False,
+        min_value=1,
+        help_text="Published more than this many days ago",
     )
 
 
@@ -102,6 +112,11 @@ class BulkUpdateDowloadQuerySerializer(serializers.Serializer):
     error = serializers.BooleanField(required=False, allow_null=True)
     error_text = serializers.CharField(
         required=False, help_text="Phrase contained in the error message"
+    )
+    max_age_days = serializers.IntegerField(
+        required=False,
+        min_value=1,
+        help_text="Published more than this many days ago",
     )
 
 

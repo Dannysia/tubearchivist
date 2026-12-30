@@ -9,6 +9,7 @@ const loadDownloadQueue = async (
   showIgnored: boolean,
   search: string,
   errorText: string,
+  maxAgeDays: string | null,
 ) => {
   const searchParams = new URLSearchParams();
 
@@ -18,6 +19,7 @@ const loadDownloadQueue = async (
   if (search) searchParams.append('q', encodeURIComponent(search));
   if (errorFilterFromUrl !== null) searchParams.append('error', errorFilterFromUrl);
   if (errorText) searchParams.append('error_text', errorText);
+  if (maxAgeDays) searchParams.append('max_age_days', maxAgeDays);
   searchParams.append('filter', showIgnored ? 'ignore' : 'pending');
 
   const endpoint = `/api/download/${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;

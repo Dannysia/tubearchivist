@@ -1,5 +1,7 @@
 """all download API views"""
 
+import time
+
 from common.serializers import (
     AsyncTaskResponseSerializer,
     ErrorResponseSerializer,
@@ -98,6 +100,11 @@ class DownloadApiListView(ApiBaseView):
         if error_text:
             must_list.append({"match_phrase": {"message": error_text}})
 
+        max_age_days = validated_data.get("max_age_days")
+        if max_age_days:
+            cutoff = int(time.time()) - max_age_days * 86400
+            must_list.append({"range": {"published": {"lt": cutoff * 1000}}})
+
         self.data["query"] = {"bool": {"must": must_list}}
 
         self.get_document_list(request)
@@ -179,6 +186,7 @@ class DownloadApiListView(ApiBaseView):
             new_status=validated_data["status"],
             error=validated_query.get("error"),
             error_text=validated_query.get("error_text"),
+            max_age_days=validated_query.get("max_age_days"),
         )
 
         if new_status == "priority":
@@ -208,6 +216,7 @@ class DownloadApiListView(ApiBaseView):
         vid_type = validated_query.get("vid_type")
         error = validated_query.get("error")
         error_text = validated_query.get("error_text")
+        max_age_days = validated_query.get("max_age_days")
         message = f"delete queue by status: {query_filter}"
         if channel:
             message += f" - filter by channel: {channel}"
@@ -217,6 +226,8 @@ class DownloadApiListView(ApiBaseView):
             message += f" - filter by error: {error}"
         if error_text:
             message += f" - filter by error_text: {error_text}"
+        if max_age_days:
+            message += f" - filter by max_age_days: {max_age_days}"
 
         print(message)
         PendingInteract(status=query_filter).delete_bulk(
@@ -224,6 +235,7 @@ class DownloadApiListView(ApiBaseView):
             vid_type=vid_type,
             error=error,
             error_text=error_text,
+            max_age_days=max_age_days,
         )
 
         return Response(status=204)

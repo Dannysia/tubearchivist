@@ -1,7 +1,15 @@
 """interact with queue items"""
 
+from datetime import datetime
+
 from common.src.es_connect import IndexWriteError
 from common.src.queue_interact import BaseQueueInteract
+
+
+def published_before_clause(max_age_days: int) -> dict:
+    """range clause for items published more than max_age_days ago"""
+    cutoff = int(datetime.now().timestamp()) - max_age_days * 86400
+    return {"range": {"published": {"lt": cutoff * 1000}}}
 
 
 class PendingInteract(BaseQueueInteract):
@@ -24,6 +32,7 @@ class PendingInteract(BaseQueueInteract):
         vid_type: str | None,
         error: bool | None = None,
         error_text: str | None = None,
+        max_age_days: int | None = None,
     ):
         """delete all matching item by status"""
         must_list = [{"term": {"status": {"value": self.status}}}]
@@ -43,6 +52,9 @@ class PendingInteract(BaseQueueInteract):
         if error_text:
             must_list.append({"match_phrase": {"message": error_text}})
 
+        if max_age_days:
+            must_list.append(published_before_clause(max_age_days))
+
         self._delete_by_query(must_list)
 
     def update_bulk(
@@ -52,6 +64,7 @@ class PendingInteract(BaseQueueInteract):
         new_status: str,
         error: bool | None = None,
         error_text: str | None = None,
+        max_age_days: int | None = None,
     ):
         """update status in bulk"""
         must_list = [{"term": {"status": {"value": self.status}}}]
@@ -72,6 +85,9 @@ class PendingInteract(BaseQueueInteract):
 
         if error_text:
             must_list.append({"match_phrase": {"message": error_text}})
+
+        if max_age_days:
+            must_list.append(published_before_clause(max_age_days))
 
         if new_status == "priority":
             source = """

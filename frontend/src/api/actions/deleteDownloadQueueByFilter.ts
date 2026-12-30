@@ -8,6 +8,7 @@ const deleteDownloadQueueByFilter = async (
   vid_type: string | null,
   error?: string | null,
   errorText?: string,
+  maxAgeDays?: string | null,
 ) => {
   const searchParams = new URLSearchParams();
   if (filter) searchParams.append('filter', filter);
@@ -15,6 +16,7 @@ const deleteDownloadQueueByFilter = async (
   if (vid_type) searchParams.append('vid_type', vid_type);
   if (error) searchParams.append('error', error);
   if (errorText) searchParams.append('error_text', errorText);
+  if (maxAgeDays) searchParams.append('max_age_days', maxAgeDays);
 
   return APIClient(`/api/download/?${searchParams.toString()}`, {
     method: 'DELETE',
