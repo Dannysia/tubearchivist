@@ -7,8 +7,8 @@ from common.src.queue_interact import BaseQueueInteract
 
 
 def published_before_clause(max_age_days: int) -> dict:
-    """range clause for items published more than max_age_days ago"""
     cutoff = int(datetime.now().timestamp()) - max_age_days * 86400
+    # ES reads a bare numeric range value as epoch millis, not seconds
     return {"range": {"published": {"lt": cutoff * 1000}}}
 
 

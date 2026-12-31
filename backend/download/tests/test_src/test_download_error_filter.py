@@ -1,5 +1,3 @@
-"""tests for the download queue error message and publish age filters"""
-
 import time
 
 from download.src.queue_interact import PendingInteract
