@@ -16,7 +16,7 @@ const loadDownloadQueue = async (
   if (page) searchParams.append('page', page.toString());
   if (channelId) searchParams.append('channel', channelId);
   if (vid_type) searchParams.append('vid_type', vid_type);
-  if (search) searchParams.append('q', encodeURIComponent(search));
+  if (search) searchParams.append('q', search);
   if (errorFilterFromUrl !== null) searchParams.append('error', errorFilterFromUrl);
   if (errorText) searchParams.append('error_text', errorText);
   if (maxAgeDays) searchParams.append('max_age_days', maxAgeDays);
